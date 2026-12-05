@@ -1,0 +1,52 @@
+services:
+  setup:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      target: runtime
+    image: env-automation-suite:latest
+    container_name: env-automation-setup
+    working_dir: /workspace
+    volumes:
+      - .:/workspace
+      - venv_cache:/opt/venv
+      - node_modules_cache:/workspace/node_modules
+    environment:
+      - PYTHONDONTWRITEBYTECODE=1
+      - PYTHONUNBUFFERED=1
+      - APP_ENV=docker
+    entrypoint: ["/workspace/scripts/setup.sh"]
+    command: ["--check-only"]
+
+  verifier:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      target: runtime
+    image: env-automation-suite:latest
+    container_name: env-automation-verifier
+    working_dir: /workspace
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    volumes:
+      - .:/workspace
+      - venv_cache:/opt/venv
+      - node_modules_cache:/workspace/node_modules
+    environment:
+      - PYTHONDONTWRITEBYTECODE=1
+      - PYTHONUNBUFFERED=1
+      - APP_ENV=docker
+      - PYTEST_ADDOPTS=-v --tb=short
+    healthcheck:
+      test: ["CMD", "/workspace/scripts/healthcheck.sh"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+    entrypoint: ["/workspace/scripts/run_tests.sh"]
+    command: ["--all"]
+
+volumes:
+  venv_cache:
+  node_modules_cache:

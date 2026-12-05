@@ -1,0 +1,10 @@
+{
+  "name": "env-test-automation-sample",
+  "version": "1.0.0",
+  "description": "Minimal Node.js utility probe paired with the Python verification suite.",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "probe": "node -e \"console.log(JSON.stringify({ ok: true, runtime: 'node', version: process.version, pid: process.pid }))\""
+  }
+}
