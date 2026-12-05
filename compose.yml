@@ -6,6 +6,7 @@ services:
       target: runtime
     image: env-automation-suite:latest
     container_name: env-automation-setup
+    user: "0:0"
     working_dir: /workspace
     volumes:
       - .:/workspace
@@ -25,6 +26,7 @@ services:
       target: runtime
     image: env-automation-suite:latest
     container_name: env-automation-verifier
+    user: "0:0"
     working_dir: /workspace
     depends_on:
       setup:
