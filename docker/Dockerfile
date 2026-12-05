@@ -48,6 +48,7 @@ COPY lockfiles/package-lock.json /tmp/package-lock.json
 RUN cp /tmp/package.json /workspace/package.json \
     && cp /tmp/package-lock.json /workspace/package-lock.json \
     && npm ci --omit=dev --no-audit --no-fund \
+    && mkdir -p /workspace/node_modules \
     && rm -f /workspace/package.json /workspace/package-lock.json
 
 # ==============================================================================
