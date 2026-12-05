@@ -15,8 +15,8 @@ services:
       - PYTHONDONTWRITEBYTECODE=1
       - PYTHONUNBUFFERED=1
       - APP_ENV=docker
-    entrypoint: ["/bin/bash", "-c"]
-    command: ["chmod +x /workspace/scripts/*.sh && /workspace/scripts/setup.sh --check-only"]
+    entrypoint: ["/bin/bash", "/workspace/scripts/setup.sh"]
+    command: ["--check-only"]
 
   verifier:
     build:
@@ -39,13 +39,13 @@ services:
       - APP_ENV=docker
       - PYTEST_ADDOPTS=-v --tb=short
     healthcheck:
-      test: ["CMD", "/workspace/scripts/healthcheck.sh"]
+      test: ["CMD", "/bin/bash", "/workspace/scripts/healthcheck.sh"]
       interval: 10s
       timeout: 5s
       retries: 3
       start_period: 5s
-    entrypoint: ["/bin/bash", "-c"]
-    command: ["chmod +x /workspace/scripts/*.sh && /workspace/scripts/run_tests.sh --all"]
+    entrypoint: ["/bin/bash", "/workspace/scripts/run_tests.sh"]
+    command: ["--all"]
 
 volumes:
   venv_cache:
