@@ -1,5 +1,7 @@
 # Open-Source Environment & Test Automation Suite
 
+[![Environment & Test Automation CI](https://github.com/saad144247/env-test-automation-suite/actions/workflows/ci.yml/badge.svg)](https://github.com/saad144247/env-test-automation-suite/actions/workflows/ci.yml)
+
 A reproducible development environment and automated verification toolkit designed for open-source Python/Node.js repositories to eliminate environment drift ("works on my machine") and validate contributor pull requests automatically.
 
 ## Overview & How It Works
@@ -13,7 +15,7 @@ When a contributor or CI runner starts the environment:
 
 ## Architecture & Tech Stack
 
-* **Containerization & Orchestration**: Multi-stage `Dockerfile` (`base` -> `builder` -> `runtime` with non-root `appuser` and container `HEALTHCHECK`) + `compose.yml` (`setup` service followed by `verifier` service gated on `service_completed_successfully`).
+* **Containerization & Orchestration**: Multi-stage `Dockerfile` (`base` -> `builder` -> `runtime` with container `HEALTHCHECK`) + `compose.yml` (`setup` service followed by `verifier` service gated on `service_completed_successfully`).
 * **Automation Scripts**: POSIX/Bash scripts (`scripts/setup.sh`, `scripts/healthcheck.sh`, `scripts/run_tests.sh`) with `set -euo pipefail` and clear diagnostic prefixes (`[SETUP]`, `[HEALTH]`, `[RUNNER]`).
 * **Deterministic Lockfiles**: `lockfiles/requirements.txt` (with `--hash=sha256:...` digests) and `lockfiles/package-lock.json` (`lockfileVersion: 3`).
 * **Testing Framework**: `pytest` configured via `pytest.ini` with `smoke` and `integration` markers and shared fixtures in `tests/conftest.py`.
@@ -26,3 +28,25 @@ When a contributor or CI runner starts the environment:
 ```bash
 docker compose up --build --abort-on-container-exit --exit-code-from verifier
 docker compose down -v
+
+Using Setup & Runner Scripts Directly
+
+# Check environment and lockfiles without modifying packages
+bash scripts/setup.sh --check-only
+
+# Provision local environment and run healthcheck
+bash scripts/setup.sh
+
+# Run smoke tests, integration tests, or all tests
+bash scripts/run_tests.sh --smoke
+bash scripts/run_tests.sh --integration
+bash scripts/run_tests.sh --all
+
+
+Pytest Test Suite
+tests/test_smoke.py (@pytest.mark.smoke): Fast unit/sanity checks for normalize_slug, compute_checkout_total, input validation errors, and lockfile presence/integrity.
+
+tests/test_integration.py (@pytest.mark.integration): Cross-runtime checks invoking Node.js from Python (run_node_health_probe, build_status_payload) and executing scripts/healthcheck.sh in a subprocess.
+
+GitHub Actions CI Workflow
+The workflow in .github/workflows/ci.yml triggers on pull_request (main, master, develop) and push (main, master), cancels superseded runs in the same ref concurrency group, builds the runtime target with GHA layer caching, runs healthcheck.sh, executes --smoke and --integration suites, and verifies the full compose.yml stack.
