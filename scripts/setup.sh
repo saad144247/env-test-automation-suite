@@ -83,6 +83,6 @@ fi
 
 # Step 3: Run environment health checks
 echo "[SETUP][INFO] Running environment health checks..."
-"${SCRIPT_DIR}/healthcheck.sh"
+bash "${SCRIPT_DIR}/healthcheck.sh"
 
 echo "[SETUP][SUCCESS] Environment provisioning and health checks completed."

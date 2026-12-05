@@ -40,7 +40,7 @@ echo " Suite: ${SUITE}"
 echo "============================================================"
 
 # Step 1: Pre-flight health check
-if ! "${SCRIPT_DIR}/healthcheck.sh"; then
+if ! bash "${SCRIPT_DIR}/healthcheck.sh"; then
   echo "[RUNNER][FAIL] Pre-flight healthcheck failed. Aborting test suite." >&2
   exit 1
 fi
